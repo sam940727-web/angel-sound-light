@@ -18,7 +18,7 @@
     background:rgba(244,239,230,.03);border:1px solid var(--line);border-radius:16px;
     overflow:hidden;margin-bottom:22px;
   }
-  .item-photo{width:100%;aspect-ratio:4/3;background:#000 center/cover no-repeat;position:relative}
+  .item-photo{width:100%;aspect-ratio:4/3;background:#000 center/contain no-repeat;position:relative}
   .item-photo .sold-flag{
     position:absolute;inset:0;background:rgba(12,11,10,.55);display:flex;align-items:center;justify-content:center;
     opacity:0;transition:opacity .4s;
@@ -131,6 +131,17 @@
       <div class="theme-grid" id="frameGrid"></div>
     </div>
 
+    <div class="theme-section">
+      <h3>🔊 现场音效</h3>
+      <p class="hint">声音从大屏幕那台电脑播放，请把它接上音响。大屏幕打开后要先点一下画面才会出声（浏览器规定）。</p>
+      <div class="sound-row">
+        <label class="snd-switch"><input type="checkbox" id="soundToggle" checked><span class="knob"></span><span id="soundTxt">音效：开</span></label>
+        <label class="snd-vol">音量 <input type="range" id="volRange" min="0" max="100" step="5" value="80"><b id="volTxt">80</b></label>
+      </div>
+      <p class="hint snd-auto">自动播放：加价 → ✨叮咚　成交 → 🎊锣 + 鞭炮 + 掌声　下一样 → 🥁鼓声</p>
+      <div class="sfx-grid" id="sfxGrid"></div>
+    </div>
+
     <div class="share-row">
       <a id="displayLink" href="#" target="_blank" rel="noopener">打开大屏幕显示页 ↗</a>
     </div>
@@ -146,6 +157,7 @@
 <script src="firebase-init.js"></script>
 <script src="bid-common.js"></script>
 <script src="themes.js"></script>
+<script src="sounds.js"></script>
 <script src="control.js"></script>
 </body>
 </html>

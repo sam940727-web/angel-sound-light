@@ -28,10 +28,12 @@
   .frame-wrap{height:100%;max-height:82vh;min-height:0}
   .photo-frame{
     position:relative;height:100%;border-radius:var(--pr,18px);overflow:hidden;
-    background:#000 center/cover no-repeat;box-shadow:0 50px 100px -40px rgba(0,0,0,.7);
+    background:#000;box-shadow:0 50px 100px -40px rgba(0,0,0,.7);
     border:1px solid var(--line);
   }
-  .photo-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(0,0,0,.55));}
+  /* blurred fill behind, full (uncropped) photo on top */
+  .photo-frame::before{content:"";position:absolute;inset:-40px;background:var(--img,none) center/cover no-repeat;filter:blur(28px) brightness(.45)}
+  .photo-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(0,0,0,.55)),var(--img,none) center/contain no-repeat;}
   .item-badge{
     position:absolute;top:22px;left:22px;z-index:2;padding:8px 18px;border-radius:100px;
     background:rgba(12,11,10,.55);backdrop-filter:blur(6px);font-family:var(--serif-en);font-style:italic;
@@ -81,6 +83,16 @@
 
   .particles{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
   .spark{position:absolute;bottom:-20px;font-size:var(--s);opacity:0}
+
+  .sound-btn{
+    position:fixed;right:clamp(14px,2vw,28px);bottom:clamp(14px,2vw,28px);z-index:60;
+    padding:12px 22px;border-radius:100px;border:1px solid var(--champagne);cursor:pointer;
+    background:rgba(12,11,10,.75);backdrop-filter:blur(6px);color:var(--champagne-2);
+    font-family:var(--sans-cn,inherit);font-size:.95rem;letter-spacing:.08em;
+    animation:soundPulse 1.6s ease-in-out infinite;
+  }
+  .sound-btn.hidden{display:none}
+  @keyframes soundPulse{50%{box-shadow:0 0 0 10px rgba(200,168,107,0)}0%,100%{box-shadow:0 0 0 0 rgba(200,168,107,.5)}}
 
   @media (max-width:860px){
     .stage-main{grid-template-columns:1fr;grid-template-rows:1.1fr 1fr;padding:0 20px}
@@ -134,6 +146,7 @@
 
   <div class="stage-bottom"><div class="dots" id="dots"></div></div>
   <div class="particles" id="particles"></div>
+  <button class="sound-btn hidden" id="soundBtn" type="button">🔇 点一下开启现场音效</button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
@@ -144,6 +157,7 @@
 <script src="firebase-init.js"></script>
 <script src="bid-common.js"></script>
 <script src="themes.js"></script>
+<script src="sounds.js"></script>
 <script src="display.js"></script>
 </body>
 </html>

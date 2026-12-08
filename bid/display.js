@@ -11,7 +11,11 @@
   var lastIndex = null;
   var lastPrice = null;
   var lastStatus = null;
+  var lastSfxAt = null;
+  var firstRender = true;
   var priceObj = { v: 0 };
+  var SND = window.BidSound;
+  var soundBtn = document.getElementById('soundBtn');
 
   var pinGate = document.getElementById('pinGate');
   var pinError = document.getElementById('pinError');
@@ -61,10 +65,24 @@
     }
   }
 
+  function updateSoundBtn() {
+    if (!SND) return;
+    var show = SND.supported && SND.isEnabled() && !SND.isReady() && !app.classList.contains('hidden');
+    soundBtn.classList.toggle('hidden', !show);
+  }
+
+  function sfx(name) {
+    if (SND) SND.play(name);
+  }
+
   function render() {
     if (!eventData) return;
     if (window.BidBg) window.BidBg.apply(eventData.theme || window.BID_THEME_DEFAULT);
     if (window.BidFrame) window.BidFrame.apply(document.getElementById('frameWrap'), eventData.frame || window.BID_FRAME_DEFAULT);
+    if (SND) {
+      SND.setVolume((eventData.volume == null ? 80 : eventData.volume) / 100);
+      SND.setEnabled(eventData.sound !== false);
+    }
     var idx = eventData.currentIndex || 0;
     var n = itemCount();
     var item = eventData.items[String(idx)] || {};
@@ -74,7 +92,7 @@
     document.getElementById('itemBadge').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
     document.getElementById('itemName').textContent = item.name || '—';
     document.getElementById('itemStart').textContent = '起标价 ' + BC.fmt(item.startPrice);
-    document.getElementById('photoFrame').style.backgroundImage = item.imageUrl ? "url('" + item.imageUrl + "')" : 'none';
+    document.getElementById('photoFrame').style.setProperty('--img', item.imageUrl ? "url('" + item.imageUrl + "')" : 'none');
     document.getElementById('liveBadge').classList.toggle('hidden', isSold);
     document.getElementById('soldOverlay').classList.toggle('show', isSold);
     document.getElementById('soldInfo').classList.toggle('show', isSold);
@@ -82,7 +100,19 @@
 
     var priceChanged = lastPrice !== item.currentPrice;
     var indexChanged = lastIndex !== idx;
-    var justSold = !lastStatus && isSold;
+    var justSold = !firstRender && !indexChanged && lastStatus === false && isSold;
+
+    if (!firstRender) {
+      if (indexChanged) sfx('next');
+      else if (justSold) sfx('sold');
+      else if (priceChanged && !isSold && (item.currentPrice || 0) > (lastPrice || 0)) sfx('bid');
+    }
+    var cue = eventData.sfx;
+    if (cue && cue.at && cue.at !== lastSfxAt) {
+      if (!firstRender) sfx(cue.type);
+      lastSfxAt = cue.at;
+    }
+    if (n > 0) firstRender = false;
 
     if (indexChanged) {
       priceObj.v = item.currentPrice || 0;
@@ -112,7 +142,7 @@
     dots.innerHTML = '';
     for (var i = 0; i < n; i++) {
       var d = document.createElement('span');
-      d.className = 'dot' + (i === idx ? ' is-current' : '') + (eventData.items[String(i)].status === 'sold' ? ' is-sold' : '');
+      d.className = 'dot' + (i === idx ? ' is-current' : '') + (      (eventData.items[String(i)] || {}).status === 'sold' ? ' is-sold' : '');
       dots.appendChild(d);
     }
   }
@@ -120,6 +150,7 @@
   function startApp() {
     pinGate.classList.add('hidden');
     app.classList.remove('hidden');
+    updateSoundBtn();
     if (unsubscribe) unsubscribe();
     unsubscribe = BC.subscribeEvent(pin, function (data) {
       if (!data) return;
@@ -148,6 +179,15 @@
 
   if (window.BidBg) window.BidBg.apply(window.BID_THEME_DEFAULT);
   if (window.BidFrame) window.BidFrame.apply(document.getElementById('frameWrap'), window.BID_FRAME_DEFAULT);
+
+  if (SND) {
+    SND.onState(updateSoundBtn);
+    SND.probe();
+    soundBtn.addEventListener('click', function () {
+      SND.unlock();
+      setTimeout(function () { SND.play('ding'); }, 150);
+    });
+  }
 
   BC.wirePinInputs(document.getElementById('pinInputs'), tryPin);
 
