@@ -166,7 +166,82 @@
   }
 
   /* ---------------- 日历格 ---------------- */
+  var LUNAR_FMT = null;
+  var LD = ['', '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+    '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+    '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
+  // 农历：初一显示月份（如「四月」），其余显示日（如「初八」）；不支持时返回空
+  function lunar(d) {
+    try {
+      LUNAR_FMT = LUNAR_FMT || new Intl.DateTimeFormat('zh-u-ca-chinese', { month: 'long', day: 'numeric' });
+      var m = /^(.+月)\s*(\d+)/.exec(LUNAR_FMT.format(d));
+      if (!m) return null;
+      var n = +m[2];
+      return { month: m[1], day: LD[n] || String(n), text: n === 1 ? m[1] : LD[n] || String(n), first: n === 1 };
+    } catch (e) { return null; }
+  }
+
+  var VIEW_KEY = 'angelCalView';
+  var viewMode = localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid';
+  var lastGrid = null;
+  function syncViewBtn() {
+    var btn = document.getElementById('viewBtn');
+    if (btn) btn.textContent = viewMode === 'list' ? '▦ 月历' : '☰ 列表';
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('#viewBtn')) return;
+    viewMode = viewMode === 'list' ? 'grid' : 'list';
+    localStorage.setItem(VIEW_KEY, viewMode);
+    if (lastGrid) renderGrid.apply(null, lastGrid);
+  });
+
+  function renderList(el, y, m, byDate, selected) {
+    var lastDay = new Date(y, m + 1, 0).getDate();
+    var t = today();
+    var frag = document.createDocumentFragment();
+    for (var n = 1; n <= lastDay; n++) {
+      var d = new Date(y, m, n);
+      var s = ymd(d);
+      var recs = byDate[s] || [];
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'day row' + (s === t ? ' today' : '') + (s === selected ? ' sel' : '') + (recs.length ? ' has' : '');
+      b.dataset.date = s;
+      b.setAttribute('aria-label', dayTitle(s) + (recs.length ? '，' + recs.length + ' 个行程' : ''));
+      var dt = document.createElement('span');
+      dt.className = 'r-date';
+      var dn = document.createElement('span');
+      dn.className = 'dn';
+      dn.textContent = n;
+      var wd = document.createElement('small');
+      var lu = lunar(d);
+      wd.textContent = '周' + WD[d.getDay()] + (lu ? ' · ' + (lu.first ? lu.month : lu.day) : '');
+      dt.appendChild(dn);
+      dt.appendChild(wd);
+      b.appendChild(dt);
+      var ti = document.createElement('span');
+      ti.className = 'r-titles';
+      recs.forEach(function (r) {
+        var line = document.createElement('span');
+        line.className = 'r-line';
+        line.style.setProperty('--c', catById(r.cat).color);
+        line.textContent = (r.start ? r.start + ' ' : '') + (r.title || '');
+        ti.appendChild(line);
+      });
+      b.appendChild(ti);
+      frag.appendChild(b);
+    }
+    el.innerHTML = '';
+    el.appendChild(frag);
+  }
+
   function renderGrid(el, y, m, byDate, selected) {
+    lastGrid = [el, y, m, byDate, selected];
+    syncViewBtn();
+    var wk = el.previousElementSibling;
+    if (wk && wk.classList.contains('weekdays')) wk.classList.toggle('hidden', viewMode === 'list');
+    el.classList.toggle('as-list', viewMode === 'list');
+    if (viewMode === 'list') { renderList(el, y, m, byDate, selected); return; }
     var first = new Date(y, m, 1);
     var lastDay = new Date(y, m + 1, 0).getDate();
     var weeks = Math.ceil((first.getDay() + lastDay) / 7);
@@ -186,6 +261,13 @@
       dn.className = 'dn';
       dn.textContent = d.getDate();
       b.appendChild(dn);
+      var lu = lunar(d);
+      if (lu) {
+        var ln = document.createElement('span');
+        ln.className = 'ln' + (lu.first ? ' first' : '');
+        ln.textContent = lu.text;
+        b.appendChild(ln);
+      }
       var dots = document.createElement('span');
       dots.className = 'dots';
       recs.slice(0, 3).forEach(function (r) {
@@ -491,7 +573,7 @@
     ymd: ymd, parseYmd: parseYmd, today: today, dayTitle: dayTitle, relDays: relDays,
     sortRecs: sortRecs, groupByDate: groupByDate, nextUpcoming: nextUpcoming,
     applyTheme: applyTheme, themePreview: themePreview,
-    renderGrid: renderGrid, renderLegend: renderLegend, catChips: catChips, recordEl: recordEl,
+    lunar: lunar, renderGrid: renderGrid, renderLegend: renderLegend, catChips: catChips, recordEl: recordEl,
     calDoc: calDoc, recCol: recCol, adminDoc: adminDoc, usbCol: usbCol, setCol: setCol, lazyWatch: lazyWatch,
     getCal: getCal, watchCal: watchCal, watchMonth: watchMonth, watchUpcoming: watchUpcoming,
     saveRecord: saveRecord, deleteRecord: deleteRecord, sha256: sha256, movePin: movePin,
