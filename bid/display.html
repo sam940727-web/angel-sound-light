@@ -99,6 +99,30 @@
     .frame-wrap{max-height:46vh}
     .info-col{align-items:flex-start}
   }
+
+  /* 超宽 LED 屏（宽高比 > 2:1，例如 4000×1240）：字体改按屏幕高度放大 */
+  @media (min-aspect-ratio:2/1){
+    .stage-top{padding:2.5vh 3vw}
+    .stage-brand img{width:6vh;height:6vh}
+    .stage-brand span{font-size:3.2vh}
+    .stage-event{font-size:3vh}
+    .stage-main{grid-template-columns:1fr 1.2fr;gap:4vw}
+    .item-badge{font-size:2.6vh;padding:.6vh 1.6vh}
+    .live-badge{font-size:2.2vh;padding:.6vh 1.6vh}
+    .live-dot{width:1.2vh;height:1.2vh}
+    .info-col{gap:2.2vh}
+    .info-eyebrow{font-size:3vh}
+    .info-name{font-size:calc(8vh * var(--name-scale,1))}
+    .info-start{font-size:3.4vh}
+    .price-box{margin-top:1vh}
+    .price-label{font-size:2.8vh;margin-bottom:1vh}
+    .price-value{font-size:22vh}
+    .sold-info{font-size:3.4vh}
+    .sold-ribbon{font-size:10vh}
+    .stage-bottom{padding:1.6vh 3vw}
+    .dot{width:1.4vh;height:1.4vh}
+    .sound-btn{font-size:2.6vh;padding:1.2vh 2.4vh}
+  }
 </style>
 </head>
 <body class="theme-classic">
