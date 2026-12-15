@@ -60,7 +60,7 @@
 
   .info-col{display:flex;flex-direction:column;gap:clamp(10px,2vw,22px);min-width:0}
   .info-eyebrow{font-family:var(--serif-en);font-style:italic;color:var(--bronze);letter-spacing:.2em;font-size:clamp(.9rem,1.2vw,1.2rem)}
-  .info-name{font-family:var(--serif-cn);font-weight:700;font-size:clamp(1.8rem,4.2vw,3.6rem);line-height:1.2;word-break:break-word}
+  .info-name{font-family:var(--serif-cn);font-weight:700;font-size:calc(clamp(1.8rem,4.2vw,3.6rem) * var(--name-scale,1));line-height:1.2;word-break:break-word}
   .info-start{color:var(--muted);font-size:clamp(.85rem,1.1vw,1.1rem)}
   .price-box{margin-top:clamp(10px,2vw,20px)}
   .price-label{font-size:clamp(.8rem,1vw,1rem);letter-spacing:.26em;color:var(--muted);margin-bottom:6px}
@@ -158,6 +158,6 @@
 <script src="bid-common.js"></script>
 <script src="themes.js"></script>
 <script src="sounds.js"></script>
-<script src="display.js"></script>
+<script src="display.js?v=4"></script>
 </body>
 </html>

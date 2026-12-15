@@ -91,12 +91,13 @@
     wrap.innerHTML =
       '<div class="item-thumb" id="' + id + '-thumb">点击上传<br>照片</div>' +
       '<div class="item-fields">' +
-      '<input type="text" placeholder="物品名称（例如：茅台酒一瓶）" class="f-name" value="' + (data && data.name ? data.name : '') + '">' +
+      '<textarea rows="2" placeholder="物品名称（可按 Enter 换行，例如：&#10;茅台酒一瓶&#10;(报效者: 某某先生)）" class="f-name"></textarea>' +
       '<input type="number" placeholder="起标价 RM" min="0" step="1" class="f-price" value="' + (data && data.startPrice ? data.startPrice : '') + '">' +
       '<input type="file" accept="image/*" class="f-file" style="display:none">' +
       '</div>' +
       '<button type="button" class="item-remove" title="移除此物品">✕</button>';
     itemsList.appendChild(wrap);
+    if (data && data.name) wrap.querySelector('.f-name').value = data.name;
 
     var thumb = wrap.querySelector('.item-thumb');
     var fileInput = wrap.querySelector('.f-file');

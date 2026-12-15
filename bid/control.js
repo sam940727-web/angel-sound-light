@@ -60,6 +60,14 @@
     }
 
     document.getElementById('displayLink').href = 'display.html?pin=' + pin;
+    var eb = document.getElementById('editBox');
+    if (eb.open && idx !== editIdx) fillEditForm();
+
+    var nsr = document.getElementById('nameSizeRange');
+    if (document.activeElement !== nsr) {
+      nsr.value = eventData.nameSize || 100;
+      document.getElementById('nameSizeTxt').textContent = nsr.value + '%';
+    }
 
     var activeTheme = eventData.theme || window.BID_THEME_DEFAULT;
     document.querySelectorAll('#themeGrid .theme-opt').forEach(function (b) {
@@ -293,6 +301,81 @@
       btn.disabled = false;
       btn.textContent = '添加标品';
     }
+  });
+
+  /* ---------- 修改当前标品 ---------- */
+  var editBox = document.getElementById('editBox');
+  var editThumb = document.getElementById('editThumb');
+  var editFile = document.getElementById('editFile');
+  var editIdx = null;
+
+  function fillEditForm() {
+    var idx = eventData.currentIndex || 0;
+    var item = eventData.items[String(idx)] || {};
+    editIdx = idx;
+    document.getElementById('editName').value = item.name || '';
+    document.getElementById('editStart').value = item.startPrice || '';
+    editFile.value = '';
+    editThumb.style.backgroundImage = item.imageUrl ? "url('" + item.imageUrl + "')" : '';
+    editThumb.innerHTML = item.imageUrl ? '' : '点击更换<br>照片';
+  }
+  editBox.addEventListener('toggle', function () { if (editBox.open && eventData) fillEditForm(); });
+  editFile.addEventListener('change', function () {
+    var f = editFile.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      editThumb.style.backgroundImage = "url('" + reader.result + "')";
+      editThumb.textContent = '';
+    };
+    reader.readAsDataURL(f);
+  });
+
+  document.getElementById('editForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var idx = editIdx;
+    var item = eventData.items[String(idx)];
+    if (!item) return;
+    var name = document.getElementById('editName').value.trim();
+    var start = Math.round(+document.getElementById('editStart').value);
+    if (!name || !(start > 0)) { BC.showToast('请填妥名称和起标价（大于 0）'); return; }
+    var btn = document.getElementById('editBtn');
+    btn.disabled = true;
+    btn.textContent = '保存中…';
+    try {
+      var f = {};
+      f['items.' + idx + '.name'] = name;
+      f['items.' + idx + '.startPrice'] = start;
+      // 还没开始叫价（当前价仍等于旧起标价）时，当前价跟着起标价一起改
+      if (item.status !== 'sold' && item.currentPrice === item.startPrice) f['items.' + idx + '.currentPrice'] = start;
+      if (editFile.files[0]) f['items.' + idx + '.imageUrl'] = await BC.resizeImage(editFile.files[0]);
+      await BC.updateFields(pin, f);
+      BC.showToast('✓ 已保存修改');
+      editBox.open = false;
+    } catch (err) {
+      BC.showToast('保存失败：' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '保存修改';
+    }
+  });
+
+  var nameSizeRange = document.getElementById('nameSizeRange');
+  function saveNameSize(v) {
+    document.getElementById('nameSizeTxt').textContent = v + '%';
+    BC.updateFields(pin, { nameSize: v }).catch(function (e) { BC.showToast('更换失败：' + e.message); });
+  }
+  // 拖动时即时同步（节流），让大屏幕实时看到效果
+  var nsTimer = null;
+  nameSizeRange.addEventListener('input', function () {
+    var v = +this.value;
+    document.getElementById('nameSizeTxt').textContent = v + '%';
+    clearTimeout(nsTimer);
+    nsTimer = setTimeout(function () { saveNameSize(v); }, 150);
+  });
+  document.getElementById('nameSizeReset').addEventListener('click', function () {
+    nameSizeRange.value = 100;
+    saveNameSize(100);
   });
 
   buildThemePicker();

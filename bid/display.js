@@ -91,6 +91,7 @@
     document.getElementById('eventName').textContent = eventData.name || '';
     document.getElementById('itemBadge').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
     document.getElementById('itemName').textContent = item.name || '—';
+    document.getElementById('itemName').style.setProperty('--name-scale', (eventData.nameSize || 100) / 100);
     document.getElementById('itemStart').textContent = '起标价 ' + BC.fmt(item.startPrice);
     document.getElementById('photoFrame').style.setProperty('--img', item.imageUrl ? "url('" + item.imageUrl + "')" : 'none');
     document.getElementById('liveBadge').classList.toggle('hidden', isSold);

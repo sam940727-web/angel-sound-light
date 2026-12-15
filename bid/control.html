@@ -63,11 +63,14 @@
     background:#000 center/contain no-repeat;
   }
   .add-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
-  .add-fields input{
+  .add-fields input,.add-fields textarea{
     padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(244,239,230,.04);
-    color:var(--ivory);outline:none;
+    color:var(--ivory);outline:none;font-family:inherit;
   }
-  .add-fields input:focus{border-color:var(--champagne)}
+  .add-fields textarea{resize:vertical;line-height:1.5}
+  .add-fields input:focus,.add-fields textarea:focus{border-color:var(--champagne)}
+  .edit-box{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  .edit-box summary{cursor:pointer;color:var(--champagne-2);font-size:.9rem;letter-spacing:.06em;margin-bottom:12px}
   .share-row{display:flex;gap:10px;justify-content:center;margin-top:30px}
   .share-row a{font-size:.82rem;color:var(--muted);text-decoration:underline}
 </style>
@@ -122,6 +125,19 @@
           <button class="btn btn-green" id="soldBtn">✓ 成交 SOLD</button>
         </div>
         <div class="undo-row hidden" id="undoRow"><button id="undoBtn">撤销成交，重新开标</button></div>
+
+        <details class="edit-box" id="editBox">
+          <summary>✏️ 修改此标品（名称 / 起标价 / 照片）</summary>
+          <form class="add-form" id="editForm">
+            <label class="add-thumb" id="editThumb" for="editFile">点击更换<br>照片</label>
+            <div class="add-fields">
+              <textarea id="editName" rows="3" placeholder="物品名称（可按 Enter 换行）"></textarea>
+              <input type="number" id="editStart" placeholder="起标价 RM" min="1" step="1" inputmode="numeric">
+              <input type="file" id="editFile" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
+              <button type="submit" class="btn btn-solid" id="editBtn">保存修改</button>
+            </div>
+          </form>
+        </details>
       </div>
     </div>
 
@@ -137,7 +153,7 @@
       <form class="add-form" id="addForm">
         <label class="add-thumb" id="addThumb" for="addFile">点击上传<br>照片</label>
         <div class="add-fields">
-          <input type="text" id="addName" placeholder="物品名称（例如：茅台酒一瓶）">
+          <textarea id="addName" rows="3" placeholder="物品名称（可按 Enter 换行，例如：&#10;茅台酒一瓶&#10;(报效者: 某某先生)）"></textarea>
           <input type="number" id="addPrice" placeholder="起标价 RM" min="1" step="1" inputmode="numeric">
           <input type="file" id="addFile" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
           <button type="submit" class="btn btn-solid" id="addBtn">添加标品</button>
@@ -155,6 +171,15 @@
       <h3>🖼 照片框款式</h3>
       <p class="hint">可以和任何背景自由搭配。</p>
       <div class="theme-grid" id="frameGrid"></div>
+    </div>
+
+    <div class="theme-section">
+      <h3>🔠 大屏幕标题字体大小</h3>
+      <p class="hint">调整大屏幕上标品名称的大小，名称较长时可调小。</p>
+      <div class="sound-row">
+        <label class="snd-vol">大小 <input type="range" id="nameSizeRange" min="40" max="200" step="5" value="100"><b id="nameSizeTxt">100%</b></label>
+        <button type="button" class="btn btn-ghost" id="nameSizeReset">还原 100%</button>
+      </div>
     </div>
 
     <div class="theme-section">
@@ -181,9 +206,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="firebase-init.js"></script>
-<script src="bid-common.js?v=2"></script>
+<script src="bid-common.js?v=3"></script>
 <script src="themes.js"></script>
 <script src="sounds.js"></script>
-<script src="control.js?v=2"></script>
+<script src="control.js?v=4"></script>
 </body>
 </html>

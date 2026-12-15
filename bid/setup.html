@@ -30,10 +30,11 @@
     display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.75rem;cursor:pointer;overflow:hidden;text-align:center;
   }
   .item-fields{display:flex;flex-direction:column;gap:8px;min-width:0}
-  .item-fields input{
+  .item-fields input,.item-fields textarea{
     width:100%;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:rgba(244,239,230,.04);color:var(--ivory);outline:none;font-size:.92rem;
   }
-  .item-fields input:focus{border-color:var(--champagne)}
+  .item-fields textarea{font-family:inherit;resize:vertical;line-height:1.5}
+  .item-fields input:focus,.item-fields textarea:focus{border-color:var(--champagne)}
   .item-remove{
     width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);
     cursor:pointer;font-size:1rem;align-self:start;

@@ -28,6 +28,7 @@ a{color:inherit}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-family:var(--serif-cn);font-weight:600;letter-spacing:.04em}
 .price-value,.price-row .cur,.price-form input,.ir-total{font-family:'Noto Serif SC',serif !important;font-style:normal !important;font-variant-numeric:lining-nums tabular-nums}
+.info-name,.item-name,.ir-name{white-space:pre-line}
 .em{font-family:var(--serif-en);font-style:italic;color:var(--champagne)}
 
 .wrap{max-width:720px;margin:0 auto;padding:clamp(20px,5vw,40px)}
