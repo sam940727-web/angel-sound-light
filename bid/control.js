@@ -256,6 +256,7 @@
 
   var addThumb = document.getElementById('addThumb');
   var addFile = document.getElementById('addFile');
+  if (addThumb.tagName !== 'LABEL') addThumb.addEventListener('click', function () { addFile.click(); });
   addFile.addEventListener('change', function () {
     var f = addFile.files[0];
     if (!f) return;

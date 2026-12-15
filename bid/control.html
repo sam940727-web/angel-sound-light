@@ -135,11 +135,11 @@
       <h3>➕ 添加标品</h3>
       <p class="hint">新标品会加在最后面，大屏幕和控制台会实时更新。</p>
       <form class="add-form" id="addForm">
-        <div class="add-thumb" id="addThumb">点击上传<br>照片</div>
+        <label class="add-thumb" id="addThumb" for="addFile">点击上传<br>照片</label>
         <div class="add-fields">
           <input type="text" id="addName" placeholder="物品名称（例如：茅台酒一瓶）">
           <input type="number" id="addPrice" placeholder="起标价 RM" min="1" step="1" inputmode="numeric">
-          <input type="file" id="addFile" accept="image/*" style="display:none">
+          <input type="file" id="addFile" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden">
           <button type="submit" class="btn btn-solid" id="addBtn">添加标品</button>
         </div>
       </form>
@@ -181,9 +181,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="firebase-init.js"></script>
-<script src="bid-common.js"></script>
+<script src="bid-common.js?v=2"></script>
 <script src="themes.js"></script>
 <script src="sounds.js"></script>
-<script src="control.js"></script>
+<script src="control.js?v=2"></script>
 </body>
 </html>
