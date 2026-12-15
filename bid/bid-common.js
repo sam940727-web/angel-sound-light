@@ -89,6 +89,42 @@ window.BidCommon = (function () {
     return Promise.all(ops);
   }
 
+  // 压缩图片为 Base64 JPEG（远低于 Firestore 单一文件 1MB 上限）
+  function resizeImage(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var scale = Math.min(1, 1000 / img.width);
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        try { resolve(canvas.toDataURL('image/jpeg', 0.6)); } catch (e) { reject(e); }
+      };
+      img.onerror = function () { reject(new Error('无法读取图片')); };
+      img.src = url;
+    });
+  }
+
+  // 在现有宴会最后面追加一样物品，返回新物品的索引
+  async function addItem(pin, name, startPrice, file) {
+    var dataUrl = await resizeImage(file);
+    var snap = await itemsCol(pin).get();
+    var next = 0;
+    snap.forEach(function (d) { next = Math.max(next, +d.id + 1); });
+    await itemsCol(pin).doc(String(next)).set({
+      name: name,
+      startPrice: startPrice,
+      currentPrice: startPrice,
+      imageUrl: dataUrl,
+      status: 'pending',
+      soldPrice: null,
+    });
+    return next;
+  }
+
   // Wires up a row of 6 single-digit <input> boxes with auto-advance / backspace / paste support.
   // Calls onComplete(pinString) once all 6 digits are filled.
   function wirePinInputs(container, onComplete) {
@@ -144,6 +180,8 @@ window.BidCommon = (function () {
     loadEvent: loadEvent,
     subscribeEvent: subscribeEvent,
     updateFields: updateFields,
+    resizeImage: resizeImage,
+    addItem: addItem,
     wirePinInputs: wirePinInputs,
     fmt: fmt,
     showToast: showToast,

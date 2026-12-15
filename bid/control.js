@@ -51,7 +51,7 @@
     dots.innerHTML = '';
     for (var i = 0; i < n; i++) {
       var d = document.createElement('button');
-      d.className = 'dot' + (i === idx ? ' is-current' : '') + (eventData.items[String(i)].status === 'sold' ? ' is-sold' : '');
+      d.className = 'dot' + (i === idx ? ' is-current' : '') + (      (eventData.items[String(i)] || {}).status === 'sold' ? ' is-sold' : '');
       d.type = 'button';
       d.setAttribute('aria-label', '第 ' + (i + 1) + ' 样');
       d.dataset.idx = i;
@@ -68,6 +68,56 @@
     var activeFrame = eventData.frame || window.BID_FRAME_DEFAULT;
     document.querySelectorAll('#frameGrid .theme-opt').forEach(function (b) {
       b.classList.toggle('is-active', b.dataset.frame === activeFrame);
+    });
+
+    var soundOn = eventData.sound !== false;
+    var vol = eventData.volume == null ? 80 : eventData.volume;
+    document.getElementById('soundToggle').checked = soundOn;
+    document.getElementById('soundTxt').textContent = soundOn ? '音效：开' : '音效：关';
+    var volRange = document.getElementById('volRange');
+    if (document.activeElement !== volRange) {
+      volRange.value = vol;
+      document.getElementById('volTxt').textContent = vol;
+    }
+    document.getElementById('sfxGrid').classList.toggle('is-off', !soundOn);
+  }
+
+  function buildSoundPanel() {
+    var grid = document.getElementById('sfxGrid');
+    (window.BID_SFX || []).forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sfx-btn';
+      b.innerHTML = '<span class="si"></span><span class="sn"></span><span class="sd"></span>';
+      b.querySelector('.si').textContent = s.icon;
+      b.querySelector('.sn').textContent = s.name;
+      b.querySelector('.sd').textContent = s.desc;
+      b.addEventListener('click', function () {
+        if (!eventData) return;
+        if (eventData.sound === false) { BC.showToast('音效目前是关闭的，请先打开'); return; }
+        BC.updateFields(pin, { sfx: { type: s.id, at: Date.now() } })
+          .then(function () { BC.showToast(s.icon + ' 大屏幕播放「' + s.name + '」'); })
+          .catch(function (e) { BC.showToast('播放失败：' + e.message); });
+      });
+      grid.appendChild(b);
+    });
+
+    document.getElementById('soundToggle').addEventListener('change', function () {
+      var on = this.checked;
+      BC.updateFields(pin, { sound: on })
+        .then(function () { BC.showToast(on ? '🔊 大屏幕音效已打开' : '🔇 大屏幕音效已关闭'); })
+        .catch(function (e) { BC.showToast('更换失败：' + e.message); });
+    });
+
+    var volRange = document.getElementById('volRange');
+    volRange.addEventListener('input', function () {
+      document.getElementById('volTxt').textContent = this.value;
+    });
+    volRange.addEventListener('change', function () {
+      var v = +this.value;
+      BC.updateFields(pin, { volume: v })
+        .then(function () { BC.showToast('音量调到 ' + v); })
+        .catch(function (e) { BC.showToast('更换失败：' + e.message); });
     });
   }
 
@@ -204,8 +254,50 @@
   document.getElementById('prevBtn').addEventListener('click', function () { goTo((eventData.currentIndex || 0) - 1); });
   document.getElementById('nextBtn').addEventListener('click', function () { goTo((eventData.currentIndex || 0) + 1); });
 
+  var addThumb = document.getElementById('addThumb');
+  var addFile = document.getElementById('addFile');
+  addThumb.addEventListener('click', function () { addFile.click(); });
+  addFile.addEventListener('change', function () {
+    var f = addFile.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      addThumb.style.backgroundImage = "url('" + reader.result + "')";
+      addThumb.textContent = '';
+    };
+    reader.readAsDataURL(f);
+  });
+
+  document.getElementById('addForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var nameEl = document.getElementById('addName');
+    var priceEl = document.getElementById('addPrice');
+    var name = nameEl.value.trim();
+    var price = Math.round(+priceEl.value);
+    var file = addFile.files[0];
+    if (!file || !name || !(price > 0)) { BC.showToast('请填妥：照片、名称、起标价（大于 0）'); return; }
+    var btn = document.getElementById('addBtn');
+    btn.disabled = true;
+    btn.textContent = '添加中…';
+    try {
+      var idx = await BC.addItem(pin, name, price, file);
+      BC.showToast('✓ 已添加「' + name + '」为第 ' + (idx + 1) + ' 样');
+      nameEl.value = '';
+      priceEl.value = '';
+      addFile.value = '';
+      addThumb.style.backgroundImage = '';
+      addThumb.innerHTML = '点击上传<br>照片';
+    } catch (err) {
+      BC.showToast('添加失败：' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '添加标品';
+    }
+  });
+
   buildThemePicker();
   buildFramePicker();
+  buildSoundPanel();
   BC.wirePinInputs(document.getElementById('pinInputs'), tryPin);
 
   if (pin) {
