@@ -360,6 +360,34 @@
     }
   });
 
+  /* ---------- 调整排列顺序 ---------- */
+  var moving = false;
+  async function moveCurrent(to) {
+    if (!eventData || moving) return;
+    var from = eventData.currentIndex || 0;
+    var n = itemCount();
+    if (!(to >= 0 && to < n)) { BC.showToast('请输入 1 到 ' + n + ' 之间的位置'); return; }
+    if (to === from) return;
+    moving = true;
+    document.getElementById('moveBtn').disabled = true;
+    try {
+      await BC.moveItem(pin, from, to);
+      BC.showToast('✓ 已从第 ' + (from + 1) + ' 样移到第 ' + (to + 1) + ' 样');
+      document.getElementById('moveInput').value = '';
+    } catch (err) {
+      BC.showToast('移动失败：' + err.message);
+    } finally {
+      moving = false;
+      document.getElementById('moveBtn').disabled = false;
+    }
+  }
+  document.getElementById('moveForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    moveCurrent(Math.round(+document.getElementById('moveInput').value) - 1);
+  });
+  document.getElementById('moveUpBtn').addEventListener('click', function () { moveCurrent((eventData.currentIndex || 0) - 1); });
+  document.getElementById('moveDownBtn').addEventListener('click', function () { moveCurrent((eventData.currentIndex || 0) + 1); });
+
   var nameSizeRange = document.getElementById('nameSizeRange');
   function saveNameSize(v) {
     document.getElementById('nameSizeTxt').textContent = v + '%';

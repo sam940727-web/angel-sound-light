@@ -125,6 +125,31 @@ window.BidCommon = (function () {
     return next;
   }
 
+  // 把第 from 样移到第 to 样（0 起算），其余顺延；currentIndex 跟着原本正在竞标的物品走
+  async function moveItem(pin, from, to) {
+    var evSnap = await col().doc(pin).get();
+    var cur = (evSnap.data() || {}).currentIndex || 0;
+    var snap = await itemsCol(pin).get();
+    var list = [];
+    snap.forEach(function (d) { list.push({ id: +d.id, data: d.data() }); });
+    list.sort(function (a, b) { return a.id - b.id; });
+    if (from < 0 || from >= list.length || to < 0 || to >= list.length || from === to) return;
+    var curItem = list[cur];
+    var moved = list.splice(from, 1)[0];
+    list.splice(to, 0, moved);
+    var lo = Math.min(from, to), hi = Math.max(from, to);
+    // 分批写入，避免单次提交太大（每样都含 Base64 图片）
+    var batch = db.batch(), count = 0, commits = [];
+    for (var i = lo; i <= hi; i++) {
+      batch.set(itemsCol(pin).doc(String(i)), list[i].data);
+      if (++count >= 15) { commits.push(batch.commit()); batch = db.batch(); count = 0; }
+    }
+    var newCur = list.indexOf(curItem);
+    batch.update(col().doc(pin), { currentIndex: newCur < 0 ? cur : newCur });
+    commits.push(batch.commit());
+    await Promise.all(commits);
+  }
+
   // Wires up a row of 6 single-digit <input> boxes with auto-advance / backspace / paste support.
   // Calls onComplete(pinString) once all 6 digits are filled.
   function wirePinInputs(container, onComplete) {
@@ -182,6 +207,7 @@ window.BidCommon = (function () {
     updateFields: updateFields,
     resizeImage: resizeImage,
     addItem: addItem,
+    moveItem: moveItem,
     wirePinInputs: wirePinInputs,
     fmt: fmt,
     showToast: showToast,

@@ -148,6 +148,19 @@
     </div>
 
     <div class="theme-section">
+      <h3>↕️ 调整排列顺序</h3>
+      <p class="hint">把<b>当前这一样</b>移到指定位置，其余标品自动顺延。大屏幕会继续显示这一样。</p>
+      <form class="price-form" id="moveForm" style="align-items:center">
+        <button type="button" class="btn btn-ghost" id="moveUpBtn" aria-label="往前移">↑</button>
+        <button type="button" class="btn btn-ghost" id="moveDownBtn" aria-label="往后移">↓</button>
+        <span style="white-space:nowrap;color:var(--muted)">移到第</span>
+        <input type="number" id="moveInput" inputmode="numeric" min="1" step="1" style="max-width:90px">
+        <span style="color:var(--muted)">样</span>
+        <button type="submit" class="btn btn-solid" id="moveBtn">移动</button>
+      </form>
+    </div>
+
+    <div class="theme-section">
       <h3>➕ 添加标品</h3>
       <p class="hint">新标品会加在最后面，大屏幕和控制台会实时更新。</p>
       <form class="add-form" id="addForm">
@@ -206,9 +219,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="firebase-init.js"></script>
-<script src="bid-common.js?v=3"></script>
+<script src="bid-common.js?v=4"></script>
 <script src="themes.js"></script>
 <script src="sounds.js"></script>
-<script src="control.js?v=4"></script>
+<script src="control.js?v=5"></script>
 </body>
 </html>
